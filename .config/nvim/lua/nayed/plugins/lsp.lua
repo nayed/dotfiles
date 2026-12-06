@@ -69,6 +69,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
       javascript = "tsgo",
       typescriptreact = "tsgo",
       javascriptreact = "tsgo",
+      go = "gopls",
     }
 
     local server = wanted[ft]
@@ -91,7 +92,7 @@ vim.lsp.enable({
   'expert',
   'lua_ls',
   'ltex_plus',
-  -- 'gopls',
+  'gopls',
   'ruby_lsp',
   'rubocop',
   -- 'rust_analyzer',
