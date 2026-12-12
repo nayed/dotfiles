@@ -73,7 +73,7 @@
   dt = difftool
   dts = difftool --staged
   ps = push
-  psom = push origin master
+  psom = push origin main
   s = status
   sb = status -sb
 
@@ -98,7 +98,7 @@
   # List contributors with number of commits
   contributors = shortlog --summary --numbered
 
-  # Remove branches that have already been merged with master
+  # Remove branches that have already been merged
   # a.k.a. ‘delete merged’
   dm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d; git remote -v update -p"
 
@@ -140,7 +140,7 @@
   lpp = l -p
 
   # Pull in remote changes for the current repository and all its submodules
-  pl = !"git pull; git submodule foreach git pull origin master"
+  pl = !"git pull; git submodule foreach git pull origin main"
 
   # Unstage file added
   unstage = reset HEAD --
