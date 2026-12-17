@@ -18,12 +18,13 @@ require('vim._core.ui2').enable({
 })
 
 
-require('nayed.options')     -- vim.o.* settings
-require('nayed.keymaps')     -- non-LSP keymaps (window nav, etc.)
-require('nayed.autocmds')    -- TextYankPost, PackChanged, etc.
-require('nayed.commands')    -- user commands (GitBlameLine, etc.)
-require('nayed.pack')        -- vim.pack.add({...}) plugin list
-require('nayed.colorscheme') -- gruvbox setup + your custom hl overrides
+require('nayed.options')        -- vim.o.* settings
+require('nayed.keymaps')        -- non-LSP keymaps (window nav, etc.)
+require('nayed.autocmds')       -- TextYankPost, PackChanged, etc.
+require('nayed.commands')       -- user commands (GitBlameLine, etc.)
+require('nayed.plugins.guihua') -- Must be defined BEFORE vim.pack.add()
+require('nayed.pack')           -- vim.pack.add({...}) plugin list
+require('nayed.colorscheme')    -- gruvbox setup + your custom hl overrides
 require('nayed.floaterminal')
 
 require('nayed.plugins.fzf-lua')
@@ -40,6 +41,7 @@ require('nayed.plugins.aerial')
 require('nayed.plugins.neogit')
 require('nayed.plugins.codediff')
 require('nayed.plugins.vimwiki')
+require('nayed.plugins.go')
 -- Must be lasts to be loaded
 require('nayed.plugins.ui.statusline')
 require('nayed.plugins.ui.tabline')

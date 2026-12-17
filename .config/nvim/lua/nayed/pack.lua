@@ -38,4 +38,7 @@ vim.pack.add({
   'https://github.com/esmuellert/codediff.nvim',
   -- Personal Wiki
   'https://github.com/vimwiki/vimwiki',
+  -- Go tooling
+  'https://github.com/ray-x/go.nvim',
+  'https://github.com/ray-x/guihua.lua',
 })

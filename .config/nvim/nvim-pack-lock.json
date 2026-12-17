@@ -20,9 +20,17 @@
       "rev": "c0862d382a35b7b45757d8d151a6a634c09bf3ce",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
+    "go.nvim": {
+      "rev": "660ae9370831211a813cf1bc6022966281ad61fc",
+      "src": "https://github.com/ray-x/go.nvim"
+    },
     "gruvbox.nvim": {
       "rev": "48262cda6a8a921b159c8ec3e21b48ccd870b7b2",
       "src": "https://github.com/ellisonleao/gruvbox.nvim"
+    },
+    "guihua.lua": {
+      "rev": "4c513d5dac550af77034cced421967b393261509",
+      "src": "https://github.com/ray-x/guihua.lua"
     },
     "indentLine": {
       "rev": "b96a75985736da969ac38b72a7716a8c57bdde98",
