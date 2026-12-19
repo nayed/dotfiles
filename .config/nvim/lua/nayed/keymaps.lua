@@ -48,3 +48,6 @@ local function pack_clean()
   end
 end
 vim.keymap.set("n", "<leader>pc", pack_clean, { desc = 'Clean unused vim.pack plugins' })
+
+-- launch terminal with fish
+vim.keymap.set('n', '<leader>tf', ':term fish<CR>i')
