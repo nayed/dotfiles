@@ -16,8 +16,6 @@ alias la "eza -a"
 alias ll "eza -l"
 alias l "eza -al"
 
-alias bat "batcat"
-
 alias freshneovim "rm -rf \
   ~/.local/share/nvim/mason \
   ~/.local/share/nvim/site/pack/core/opt"

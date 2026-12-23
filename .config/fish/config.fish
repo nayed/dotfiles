@@ -39,7 +39,8 @@ set -gx PATH (string join \n -- $PATH | awk '!seen[$0]++')
 
 # PATH additions — fish_add_path is idempotent, safe to re-run every session
 fish_add_path $GOBIN
-fish_add_path ~/.asdf/shims
+# fish_add_path ~/.asdf/shims
+mise activate fish | source
 fish_add_path ~/.local/bin
 # ~/.cargo/bin is already added by conf.d/rustup.fish via ~/.cargo/env.fish
 

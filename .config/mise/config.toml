@@ -1,0 +1,52 @@
+[bootstrap.packages]
+# Debian laptop (skipped on Arch)
+"apt:fish" = "latest"
+"apt:tmux" = "latest"
+"apt:vim" = "latest"
+"apt:most" = "latest"
+"apt:ranger" = "latest"
+"apt:tree" = "latest"
+"apt:build-essential" = "latest"
+# Arch mini PC (skipped on Debian)
+"pacman:fish" = "latest"
+"pacman:tmux" = "latest"
+"pacman:vim" = "latest"
+"pacman:most" = "latest"
+"pacman:ranger" = "latest"
+"pacman:tree" = "latest"
+"pacman:base-devel" = "latest"
+
+[bootstrap.repos]
+"~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
+
+[bootstrap.user]
+login_shell = "fish"
+
+[dotfiles]   # {} = symlink to the same path under ~/.dotfiles
+"~/.gitconfig" = {}
+"~/.gitignore" = {}
+"~/.tmux.conf" = {}
+"~/.vimrc" = {}
+"~/.config/nvim" = {}
+"~/.config/fastfetch" = {}
+"~/.config/rubocop" = {}
+# Linked file by file, because other programs write here too
+"~/.config/fish" = { mode = "symlink-each" }
+"~/.vim" = { mode = "symlink-each", exclude = [".gitkeep"] }
+"~/.local/bin" = { mode = "symlink-each", exclude = ["subl"] }
+
+[tools]
+node = "lts"
+go = "latest"
+ruby = "latest"
+neovim = "latest"
+bat = "latest"
+delta = "latest"
+eza = "latest"
+fastfetch = "latest"
+fd = "latest"
+fzf = "latest"
+git-lfs = "latest"
+ripgrep = "latest"
+tree-sitter = "latest"
+"go:github.com/gsamokovarov/jump" = "latest"
