@@ -4,6 +4,14 @@ set -e
 
 mkdir -p ~/Codes/Misc
 
+# Arch: mise needs an AUR helper for the "aur:" packages
+if command -v pacman >/dev/null && ! command -v yay >/dev/null; then
+  sudo pacman -Syu --needed --noconfirm git base-devel < /dev/tty
+  tmp="$(mktemp -d)"
+  git clone https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
+  (cd "$tmp/yay-bin" && makepkg -si --noconfirm < /dev/tty)
+fi
+
 curl -fsSL https://mise.run | sh
 ~/.local/bin/mise bootstrap \
   --from https://github.com/nayed/dotfiles.git \
