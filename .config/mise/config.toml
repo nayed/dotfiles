@@ -7,6 +7,28 @@
 "apt:ranger" = "latest"
 "apt:tree" = "latest"
 "apt:build-essential" = "latest"
+"apt:git" = "latest"
+"apt:openssh-client" = "latest"
+"apt:variety" = "latest"
+"apt:flatpak" = "latest"
+"apt:bazaar" = "latest" # Debian SID
+"apt:xfce4-terminal" = "latest"
+"apt:qemu-system" = "latest"
+"apt:libvirt-daemon-system" = "latest"
+"apt:virt-manager" = "latest"
+"apt:libssl-dev" = "latest" # Erlang need
+"apt:libncurses-dev" = "latest" # Erlang need
+"apt:gnome-power-manager" = "latest"
+"apt:fprintd" = "latest" # Finger print reader
+"apt:libpam-fprintd" = "latest" # Finger print reader
+"apt:gthumb" = "latest"
+"apt:sqlite3" = "latest"
+"apt:libsqlite3-dev" = "latest"
+"apt:hplip" = "latest"
+"apt:hplip-gui" = "latest"
+"apt:podman" = "latest"
+"apt:qbittorent" = "latest"
+"apt:google-chrome-stable" = "latest"
 # Arch mini PC (skipped on Debian)
 "pacman:fish" = "latest"
 "pacman:tmux" = "latest"
@@ -15,6 +37,25 @@
 "pacman:ranger" = "latest"
 "pacman:tree" = "latest"
 "pacman:base-devel" = "latest"
+"pacman:git" = "latest"
+"pacman:openssh" = "latest"
+"pacman:variety" = "latest"
+"pacman:flatpak" = "latest"
+"pacman:bazaar" = "latest"
+"pacman:xfce4-terminal" = "latest"
+"pacman:qemu-desktop" = "latest"
+"pacman:libvirt" = "latest"
+"pacman:virt-manager" = "latest"
+"pacman:dnsmasq" = "latest"
+"pacman:gthumb" = "latest"
+"pacman:sqlite" = "latest"
+"pacman:hplip" = "latest"
+"pacman:podman" = "latest"
+"pacman:gnome-browser-connector" = "latest"
+"pacman:man-pages" = "latest"
+"pacman:qbittorent" = "latest"
+"aur:google-chrome" = "latest"
+"aur:sublime-text-4" = "latest"
 
 [bootstrap.repos]
 "~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
@@ -34,11 +75,16 @@ login_shell = "fish"
 "~/.config/fish" = { mode = "symlink-each" }
 "~/.vim" = { mode = "symlink-each", exclude = [".gitkeep"] }
 "~/.local/bin" = { mode = "symlink-each", exclude = ["subl"] }
+# "~/.local/share/xfce4/terminal/colorschemes" = { mode = "symlink-each" }
 
 [tools]
 node = "lts"
 go = "latest"
 ruby = "latest"
+rust = "latest"
+erlang = "latest"
+elixir = "latest"
+dotnet = "latest"
 neovim = "latest"
 bat = "latest"
 delta = "latest"
@@ -50,3 +96,55 @@ git-lfs = "latest"
 ripgrep = "latest"
 tree-sitter = "latest"
 "go:github.com/gsamokovarov/jump" = "latest"
+gh = "latest"
+tealdeer = "latest"
+btop = "latest"
+blender = "latest"
+godot = "latest"
+ffmpeg = "latest"
+
+[settings]
+dotfiles.root = "~/Codes/Misc/dotfiles"
+
+[tasks.bootstrap]
+description = "Create this machine's SSH key and trust it for commit signing"
+raw = true
+run = '''
+set -eu
+email="$(git config --global user.email)"
+key="$HOME/.ssh/id_ed25519"
+signers="$HOME/.ssh/allowed_signers"
+
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
+
+[ -f "$key" ] || ssh-keygen -t ed25519 -C "$email" -f "$key"
+
+line="$email $(cut -d' ' -f1,2 "$key.pub")"
+touch "$signers"
+grep -qF "$line" "$signers" || echo "$line" >> "$signers"
+'''
+
+[tasks.github-keys]
+description = "Register this machine's SSH key on GitHub for login and signing"
+raw = true
+run = '''
+set -eu
+pub="$HOME/.ssh/id_ed25519.pub"
+
+gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web \
+  --scopes admin:public_key,admin:ssh_signing_key
+gh ssh-key add "$pub" --title "$(uname -n)" --type authentication
+gh ssh-key add "$pub" --title "$(uname -n) signing" --type signing
+'''
+
+[tasks.qemu]
+description = "Qemu and virt-manager setup"
+raw = true
+run = '''
+sudo systemctl enable --now libvirtd.socket
+sudo usermod -aG libvirt $USER   # then log out and back in
+sudo virsh net-autostart default
+sudo virsh net-start default
+echo "You need to log out and log in"
+'''

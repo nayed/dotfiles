@@ -1,0 +1,9 @@
+#!/bin/sh
+
+mkdir -p ~/Codes/Misc
+
+curl https://mise.run | sh
+~/.local/bin/mise bootstrap \
+  --from https://github.com/nayed/dotfiles.git \
+  --from-dir ~/Codes/Misc/dotfiles \
+  --config-dir .config/mise
