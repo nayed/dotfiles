@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# curl https://raw.githubusercontent.com/nayed/dotfiles/refs/heads/master/mise-en-place | sh
+
 mkdir -p ~/Codes/Misc
 
 curl https://mise.run | sh
