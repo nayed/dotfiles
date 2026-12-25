@@ -71,6 +71,7 @@ login_shell = "fish"
 "~/.config/nvim" = {}
 "~/.config/fastfetch" = {}
 "~/.config/rubocop" = {}
+"~/.config/tealdeer" = {}
 # Linked file by file, because other programs write here too
 "~/.config/fish" = { mode = "symlink-each" }
 "~/.vim" = { mode = "symlink-each", exclude = [".gitkeep"] }
