@@ -150,3 +150,21 @@ sudo virsh net-autostart default
 sudo virsh net-start default
 echo "You need to log out and log in"
 '''
+
+[tasks.arch-install-steam]
+description = "Arch: enable multilib and install Steam"
+raw = true
+run = '''
+set -eu
+conf=/etc/pacman.conf
+
+command -v pacman >/dev/null || { echo "This task is for Arch only"; exit 1; }
+
+if ! grep -q '^\[multilib\]' "$conf"; then
+  sudo cp "$conf" "$conf.bak"
+  sudo sed -i '/^#\[multilib\]$/,/^#Include/ s/^#//' "$conf"
+fi
+grep -q '^\[multilib\]' "$conf" || { echo "Could not enable multilib in $conf"; exit 1; }
+
+sudo pacman -Syu --needed steam ttf-liberation
+'''
