@@ -1,11 +1,11 @@
 #!/bin/sh
-
-# curl https://raw.githubusercontent.com/nayed/dotfiles/refs/heads/master/mise-en-place | sh
+# curl -fsSL https://raw.githubusercontent.com/nayed/dotfiles/refs/heads/master/mise-en-place | sh
+set -e
 
 mkdir -p ~/Codes/Misc
 
-curl https://mise.run | sh
+curl -fsSL https://mise.run | sh
 ~/.local/bin/mise bootstrap \
   --from https://github.com/nayed/dotfiles.git \
   --from-dir ~/Codes/Misc/dotfiles \
-  --config-dir .config/mise
+  --config-dir .config/mise < /dev/tty

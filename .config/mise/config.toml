@@ -27,7 +27,7 @@
 "apt:hplip" = "latest"
 "apt:hplip-gui" = "latest"
 "apt:podman" = "latest"
-"apt:qbittorent" = "latest"
+"apt:qbittorrent" = "latest"
 "apt:google-chrome-stable" = "latest"
 # Arch mini PC (skipped on Debian)
 "pacman:fish" = "latest"
@@ -52,6 +52,7 @@
 "pacman:hplip" = "latest"
 "pacman:podman" = "latest"
 "pacman:gnome-browser-connector" = "latest"
+"pacman:man-db" = "latest"
 "pacman:man-pages" = "latest"
 "pacman:qbittorrent" = "latest"
 "aur:google-chrome" = "latest"
