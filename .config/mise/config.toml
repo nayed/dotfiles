@@ -54,8 +54,8 @@
 "pacman:gnome-browser-connector" = "latest"
 "pacman:man-pages" = "latest"
 "pacman:qbittorrent" = "latest"
-# "aur:google-chrome" = "latest"
-# "aur:sublime-text-4" = "latest"
+"aur:google-chrome" = "latest"
+"aur:sublime-text-4" = "latest"
 
 [bootstrap.repos]
 "~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
