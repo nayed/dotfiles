@@ -53,7 +53,7 @@
 "pacman:podman" = "latest"
 "pacman:gnome-browser-connector" = "latest"
 "pacman:man-pages" = "latest"
-"pacman:qbittorent" = "latest"
+"pacman:qbittorrent" = "latest"
 # "aur:google-chrome" = "latest"
 # "aur:sublime-text-4" = "latest"
 
