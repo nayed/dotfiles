@@ -220,6 +220,8 @@ path="$(curl -fsSL "$claude/dists/stable/main/binary-amd64/Packages" \
 [ -n "$path" ] || { echo "Could not find the Claude Desktop package"; exit 1; }
 curl -fL -o "$tmp/claude.deb" "$claude/$path"
 
+sudo usermod -aG kvm $USER # add user to the kvm group, needed for running tasks in VM
+
 sudo apt-get update
 sudo apt-get install "$tmp/chrome.deb" "$tmp/megasync.deb" "$tmp/claude.deb"
 '''
