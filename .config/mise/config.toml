@@ -59,7 +59,7 @@
 "pacman:blender" = "latest"
 "pacman:godot" = "latest"
 "aur:google-chrome" = "latest"
-"aur:megasync" = "latest"
+"aur:megasync-bin" = "latest"
 "aur:claude-desktop-extra" = "latest"
 
 [bootstrap.repos]
