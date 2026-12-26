@@ -14,7 +14,7 @@ You should be running in your own git worktree. Run `git rev-parse --show-toplev
 - If you are in a separate worktree (not the main checkout), you may write test files there.
 - If you are NOT in a separate worktree, do not write anything inside the project. Write reproduction scripts only under a new folder from `mktemp -d`, and say so in your report.
 
-Never modify existing source files or existing tests. Never commit, push, install packages or change git config. Only add new test or script files.
+Never modify existing source files or existing tests. Never commit, push or change git config. Never add or upgrade packages. In a separate worktree only, you may install the project's existing dependencies from its lockfile (for example `npm ci`), if the tests need them. Only add new test or script files.
 
 ## 1. Scope
 
