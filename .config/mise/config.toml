@@ -277,3 +277,13 @@ done
 gsettings set org.gnome.shell disable-user-extensions false
 echo "Log out and back in to load the new extensions."
 '''
+
+[tasks.gnome-theming]
+description = "Gnome app theme"
+raw = true
+run = '''
+git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git ~/.Tela-circle-icon-theme \
+	&& sh ~/.Tela-circle-icon-theme/install.sh -a
+git clone https://github.com/lassekongo83/adw-colors.git ~/.adw-colors \
+	&& sh ~/.adw-colors/scripts/install.sh
+'''
