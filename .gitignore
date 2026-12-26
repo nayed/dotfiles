@@ -13,3 +13,6 @@
 fishd.*
 conf.d
 node_modules
+.claude/.credentials.json
+.claude/projects/
+.claude/history.jsonl
