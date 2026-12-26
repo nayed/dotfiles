@@ -29,6 +29,8 @@
 "apt:podman" = "latest"
 "apt:qbittorrent" = "latest"
 "apt:google-chrome-stable" = "latest"
+"apt:blender" = "latest"
+"apt:godot" = "latest"
 # Arch mini PC (skipped on Debian)
 "pacman:fish" = "latest"
 "pacman:tmux" = "latest"
@@ -56,7 +58,8 @@
 "pacman:man-pages" = "latest"
 "pacman:qbittorrent" = "latest"
 "aur:google-chrome" = "latest"
-"aur:sublime-text-4" = "latest"
+"pacman:blender" = "latest"
+"pacman:godot" = "latest"
 
 [bootstrap.repos]
 "~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
@@ -77,7 +80,7 @@ login_shell = "fish"
 "~/.config/fish" = { mode = "symlink-each" }
 "~/.vim" = { mode = "symlink-each", exclude = [".gitkeep"] }
 "~/.local/bin" = { mode = "symlink-each", exclude = ["subl"] }
-# "~/.local/share/xfce4/terminal/colorschemes" = { mode = "symlink-each" }
+"~/.local/share/xfce4/terminal/colorschemes" = { mode = "symlink-each" }
 
 [tools]
 node = "lts"
@@ -101,8 +104,6 @@ tree-sitter = "latest"
 gh = "latest"
 tealdeer = "latest"
 btop = "latest"
-blender = "latest"
-godot = "latest"
 ffmpeg = "latest"
 
 [settings]
