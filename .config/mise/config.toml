@@ -28,7 +28,6 @@
 "apt:hplip-gui" = "latest"
 "apt:podman" = "latest"
 "apt:qbittorrent" = "latest"
-"apt:google-chrome-stable" = "latest"
 "apt:blender" = "latest"
 "apt:godot" = "latest"
 # Arch mini PC (skipped on Debian)
@@ -57,9 +56,11 @@
 "pacman:man-db" = "latest"
 "pacman:man-pages" = "latest"
 "pacman:qbittorrent" = "latest"
-"aur:google-chrome" = "latest"
 "pacman:blender" = "latest"
 "pacman:godot" = "latest"
+"aur:google-chrome" = "latest"
+"aur:megasync" = "latest"
+"aur:claude-desktop-extra" = "latest"
 
 [bootstrap.repos]
 "~/.tmux/plugins/tpm" = { url = "https://github.com/tmux-plugins/tpm.git" }
@@ -194,3 +195,30 @@ flatpak install flathub \
   org.videolan.VLC
 '''
 
+[tasks.debian-apps]
+description = "Debian: install apps that aren't in Debian's repositories"
+raw = true
+run = '''
+set -eu
+command -v apt-get >/dev/null || { echo "This task is for Debian only"; exit 1; }
+
+tmp="$(mktemp -d)"
+chmod 755 "$tmp"
+
+# Google Chrome
+curl -fL -o "$tmp/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+
+# MEGA
+curl -fL -o "$tmp/megasync.deb" https://mega.nz/linux/repo/Debian_testing/amd64/megasync-Debian_testing_amd64.deb
+
+# Claude Desktop: no fixed "latest" link, so look up the newest version
+claude=https://downloads.claude.ai/claude-desktop/apt/stable
+path="$(curl -fsSL "$claude/dists/stable/main/binary-amd64/Packages" \
+  | grep '^Filename: pool/main/c/claude-desktop/claude-desktop_' \
+  | sort -V | tail -n 1 | cut -d' ' -f2)"
+[ -n "$path" ] || { echo "Could not find the Claude Desktop package"; exit 1; }
+curl -fL -o "$tmp/claude.deb" "$claude/$path"
+
+sudo apt-get update
+sudo apt-get install "$tmp/chrome.deb" "$tmp/megasync.deb" "$tmp/claude.deb"
+'''
