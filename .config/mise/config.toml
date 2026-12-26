@@ -287,3 +287,10 @@ git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git ~/.Tela-circ
 git clone https://github.com/lassekongo83/adw-colors.git ~/.adw-colors \
 	&& sh ~/.adw-colors/scripts/install.sh
 '''
+
+[tasks.fonts]
+description = "Install fonts"
+raw = true
+run = '''
+npx nerd-fonts-installer SourceCodePro Monaspace FiraCode Lilex
+'''
