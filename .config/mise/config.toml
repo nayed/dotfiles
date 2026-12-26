@@ -107,6 +107,7 @@ gh = "latest"
 tealdeer = "latest"
 btop = "latest"
 ffmpeg = "latest"
+jq = "latest"
 
 [settings]
 dotfiles.root = "~/Codes/Misc/dotfiles"
@@ -221,4 +222,58 @@ curl -fL -o "$tmp/claude.deb" "$claude/$path"
 
 sudo apt-get update
 sudo apt-get install "$tmp/chrome.deb" "$tmp/megasync.deb" "$tmp/claude.deb"
+'''
+
+[tasks.gnome-extensions]
+description = "Install and enable GNOME Shell extensions"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+extensions=(
+  "appindicatorsupport@rgcjonas.gmail.com"
+  "dash-to-dock@micxgx.gmail.com"
+  "gnome-clipboard@b00f.github.io"
+  "places-menu@gnome-shell-extensions.gcampax.github.com"
+  "wiggly@mojarch"
+  "Vitals@CoreCoding.com"
+)
+
+command -v gnome-shell >/dev/null || { echo "GNOME Shell not found, skipping"; exit 0; }
+
+ego="https://extensions.gnome.org"
+shell_version=$(gnome-shell --version | grep -oE '[0-9]+' | head -n1)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+enable_extension() {
+  local uuid=$1 current
+  current=$(gsettings get org.gnome.shell enabled-extensions)
+  [[ $current == *"'$uuid'"* ]] && return
+  if [[ $current == "@as []" || $current == "[]" ]]; then
+    gsettings set org.gnome.shell enabled-extensions "['$uuid']"
+  else
+    gsettings set org.gnome.shell enabled-extensions "${current%]}, '$uuid']"
+  fi
+}
+
+for uuid in "${extensions[@]}"; do
+  url=$(curl -fsSL -G "$ego/extension-info/" \
+    --data-urlencode "uuid=$uuid" \
+    --data-urlencode "shell_version=$shell_version" |
+    jq -r '.download_url // empty') || url=""
+
+  if [[ -z $url ]]; then
+    echo "Skipping $uuid: not found for GNOME $shell_version" >&2
+    continue
+  fi
+
+  curl -fsSL "$ego$url" -o "$tmp/ext.zip"
+  gnome-extensions install --force "$tmp/ext.zip"
+  enable_extension "$uuid"
+  echo "Installed $uuid"
+done
+
+gsettings set org.gnome.shell disable-user-extensions false
+echo "Log out and back in to load the new extensions."
 '''
