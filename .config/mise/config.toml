@@ -81,6 +81,7 @@ login_shell = "fish"
 "~/.vim" = { mode = "symlink-each", exclude = [".gitkeep"] }
 "~/.local/bin" = { mode = "symlink-each", exclude = ["subl"] }
 "~/.local/share/xfce4/terminal/colorschemes" = { mode = "symlink-each" }
+"~/.claude" = { mode = "symlink-each" }
 
 [tools]
 node = "lts"
