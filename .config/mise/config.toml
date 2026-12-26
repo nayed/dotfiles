@@ -296,3 +296,36 @@ raw = true
 run = '''
 npx nerd-fonts-installer SourceCodePro Monaspace FiraCode Lilex
 '''
+
+[tasks.arch-fix-audio-pop]
+description = "Arch: play silence to stop the loud pop when switching audio output"
+raw = true
+run = '''
+# https://www.reddit.com/r/archlinux/comments/1acng34/comment/n5s2ziq/
+set -eu
+command -v pacman >/dev/null || { echo "This task is for Arch only"; exit 1; }
+sudo pacman -S --needed ffmpeg
+
+unit="$HOME/.config/systemd/user/audio-silence.service"
+mkdir -p "$(dirname "$unit")"
+
+cat > "$unit" <<'EOF'
+[Unit]
+Description=Play silence to keep the audio output awake
+Requires=pipewire-pulse.socket
+After=pipewire-pulse.socket
+
+[Service]
+ExecStart=/usr/bin/ffplay -nodisp -nostats -loglevel error -f lavfi -i anullsrc=r=48000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
+EOF
+
+systemctl --user daemon-reload
+systemctl --user enable audio-silence.service
+systemctl --user restart audio-silence.service
+'''
