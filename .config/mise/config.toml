@@ -169,3 +169,27 @@ grep -q '^\[multilib\]' "$conf" || { echo "Could not enable multilib in $conf"; 
 
 sudo pacman -Syu --needed steam ttf-liberation
 '''
+
+[tasks.flatpak]
+description = "Install Flatpak apps"
+raw = true
+run = '''
+flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
+
+flatpak install flathub \
+	com.rafaelmardojai.Blanket \
+	com.github.johnfactotum.Foliate \
+	one.ablaze.floorp \
+	org.gnome.gThumb \
+	dev.bragefuglseth.Keypunch \
+	com.belmoussaoui.Obfuscate \
+	io.missioncenter.MissionCenter \
+	org.gnome.Firmware \
+  io.podman_desktop.PodmanDesktop \
+  com.mattjakeman.ExtensionManager \
+  org.pgadmin.pgadmin4 \
+  io.github.db_mobile.resonance \
+  com.sublimehq.SublimeText \
+  org.videolan.VLC
+'''
+
