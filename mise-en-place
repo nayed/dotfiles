@@ -2,6 +2,9 @@
 # curl -fsSL https://raw.githubusercontent.com/nayed/dotfiles/refs/heads/master/mise-en-place | sh
 set -e
 
+# Same as in config.fish, which isn't loaded yet at this point
+export GOPATH="$HOME/Codes/go"
+
 mkdir -p ~/Codes/Misc
 
 # Arch: mise needs an AUR helper for the "aur:" packages
