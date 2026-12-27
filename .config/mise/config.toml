@@ -119,10 +119,12 @@ jq = "latest"
 dotfiles.root = "~/Codes/Misc/dotfiles"
 
 [tasks.bootstrap]
-description = "Create this machine's SSH key and trust it for commit signing"
+description = "Create this machine's SSH key, then set up GNOME and install apps"
 raw = true
-run = '''
+run = [
+'''
 set -eu
+# Create the SSH key and trust it for commit signing
 email="$(git config --global user.email)"
 key="$HOME/.ssh/id_ed25519"
 signers="$HOME/.ssh/allowed_signers"
@@ -135,7 +137,20 @@ chmod 700 "$HOME/.ssh"
 line="$email $(cut -d' ' -f1,2 "$key.pub")"
 touch "$signers"
 grep -qF "$line" "$signers" || echo "$line" >> "$signers"
+''',
+{ task = "fonts" },
+{ task = "gnome-theming" },
+{ task = "gnome-extensions" },
+{ task = "flatpak" },
 '''
+# Full path: mise may not be in the PATH yet on a new machine
+if command -v pacman >/dev/null; then
+  ~/.local/bin/mise run arch-install-steam
+elif command -v apt-get >/dev/null; then
+  ~/.local/bin/mise run debian-apps
+fi
+''',
+]
 
 [tasks.github-keys]
 description = "Register this machine's SSH key on GitHub for login and signing"
