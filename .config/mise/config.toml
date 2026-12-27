@@ -31,6 +31,7 @@
 "apt:blender" = "latest"
 "apt:godot" = "latest"
 "apt:unzip" = "latest"
+"apt:fonts-noto-cjk" = "latest" # GNOME interface font
 "apt:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 # Arch mini PC (skipped on Debian)
 "pacman:fish" = "latest"
@@ -61,6 +62,7 @@
 "pacman:blender" = "latest"
 "pacman:godot" = "latest"
 "pacman:unzip" = "latest"
+"pacman:noto-fonts-cjk" = "latest" # GNOME interface font
 "pacman:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 "aur:google-chrome" = "latest"
 "aur:megasync-bin" = "latest"
@@ -328,10 +330,17 @@ echo "Done. Reopen your apps to see the new theme."
 '''
 
 [tasks.fonts]
-description = "Install fonts"
+description = "Install fonts and select them in GNOME"
 raw = true
 run = '''
+set -eu
 npx nerd-fonts-installer SourceCodePro Monaspace FiraCode Lilex
+
+gsettings set org.gnome.desktop.interface font-name 'Noto Sans CJK HK 11'
+gsettings set org.gnome.desktop.interface document-font-name 'Noto Sans CJK HK 12'
+gsettings set org.gnome.desktop.interface monospace-font-name 'FiraCode Nerd Font Mono 11'
+gsettings set org.gnome.desktop.interface font-hinting 'slight'
+gsettings set org.gnome.desktop.interface font-antialiasing 'grayscale'
 '''
 
 [tasks.arch-fix-audio-pop]
