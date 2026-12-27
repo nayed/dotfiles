@@ -340,6 +340,7 @@ install_to "$HOME/.local/share/icons" "$icons"
 
 gsettings set org.gnome.desktop.interface icon-theme 'Gruvbox'
 gsettings set org.gnome.desktop.interface gtk-theme 'Gruvbox-Light-Medium' # "Legacy Applications" in Tweaks
+gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close' # Titlebar buttons, on the right
 
 echo "Done. Reopen your apps to see the new theme."
 '''
