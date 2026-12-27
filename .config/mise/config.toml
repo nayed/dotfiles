@@ -30,6 +30,8 @@
 "apt:qbittorrent" = "latest"
 "apt:blender" = "latest"
 "apt:godot" = "latest"
+"apt:unzip" = "latest"
+"apt:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 # Arch mini PC (skipped on Debian)
 "pacman:fish" = "latest"
 "pacman:tmux" = "latest"
@@ -58,6 +60,8 @@
 "pacman:qbittorrent" = "latest"
 "pacman:blender" = "latest"
 "pacman:godot" = "latest"
+"pacman:unzip" = "latest"
+"pacman:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 "aur:google-chrome" = "latest"
 "aur:megasync-bin" = "latest"
 "aur:claude-desktop-extra" = "latest"
@@ -281,13 +285,46 @@ echo "Log out and back in to load the new extensions."
 '''
 
 [tasks.gnome-theming]
-description = "Gnome app theme"
+description = "Install the Gruvbox GTK themes and icons"
 raw = true
 run = '''
-git clone https://github.com/vinceliuice/Tela-circle-icon-theme.git ~/.Tela-circle-icon-theme \
-	&& sh ~/.Tela-circle-icon-theme/install.sh -a
-git clone https://github.com/lassekongo83/adw-colors.git ~/.adw-colors \
-	&& sh ~/.adw-colors/scripts/install.sh
+set -eu
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+# The files must be shared as "Anyone with the link"
+gdrive_unzip() {
+  curl -fsSL "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t" -o "$tmp/$2.zip"
+  unzip -q "$tmp/$2.zip" -d "$tmp/$2"
+}
+
+echo "Downloading themes and icons..."
+gdrive_unzip 1_UPDNcWVhV2jTymOh3GSV7GtrNYCbjYT themes
+gdrive_unzip 1qGL_hggZ3pVahX7loKGhSyEPY-Dhst4h icons
+
+themes="$tmp/themes/Gruvbox-GTK-BL-LM"
+gtk4="$themes/Gruvbox-Light-Medium/gtk-4.0"
+icons="$tmp/icons/Gruvbox"
+
+# Replace instead of merging, so old files and links don't stay around
+install_to() {
+  dest="$1"
+  shift
+  mkdir -p "$dest"
+  for src in "$@"; do
+    rm -rf "$dest/$(basename "$src")"
+    cp -a "$src" "$dest/"
+  done
+}
+
+install_to "$HOME/.themes" "$themes"/*
+install_to "$HOME/.config/gtk-4.0" "$gtk4/assets" "$gtk4/gtk.css" "$gtk4/gtk-dark.css"
+install_to "$HOME/.local/share/icons" "$icons"
+
+gsettings set org.gnome.desktop.interface icon-theme 'Gruvbox'
+gsettings set org.gnome.desktop.interface gtk-theme 'Gruvbox-Light-Medium' # "Legacy Applications" in Tweaks
+
+echo "Done. Reopen your apps to see the new theme."
 '''
 
 [tasks.fonts]
