@@ -195,6 +195,48 @@ grep -q '^\[multilib\]' "$conf" || { echo "Could not enable multilib in $conf"; 
 sudo pacman -Syu --needed steam ttf-liberation
 '''
 
+[tasks.arch-btrfs]
+description = "Arch: automatic btrfs snapshots with snapper and snap-pac"
+raw = true
+run = '''
+# Expects the btrfs layout from archinstall (@, @home, @log, @pkg)
+set -eu
+command -v pacman >/dev/null || { echo "This task is for Arch only"; exit 1; }
+[ "$(findmnt -no FSTYPE /)" = btrfs ] || { echo "/ is not on btrfs"; exit 1; }
+[ "$(findmnt -no FSROOT /)" = /@ ] || { echo "/ is not mounted from the @ subvolume"; exit 1; }
+
+# snap-pac takes a snapshot of / before and after each pacman transaction
+sudo pacman -S --needed snapper snap-pac
+
+setup_config() {
+  # archinstall normally creates these configs already
+  sudo test -f "/etc/snapper/configs/$1" || sudo snapper -c "$1" create-config "$2"
+  sudo snapper -c "$1" set-config \
+    TIMELINE_CREATE=yes \
+    TIMELINE_CLEANUP=yes \
+    TIMELINE_LIMIT_HOURLY=5 \
+    TIMELINE_LIMIT_DAILY=7 \
+    TIMELINE_LIMIT_WEEKLY=0 \
+    TIMELINE_LIMIT_MONTHLY=0 \
+    TIMELINE_LIMIT_YEARLY=0
+}
+
+setup_config root /
+# Only when /home is its own subvolume
+if [ "$(findmnt -no FSTYPE /home || true)" = btrfs ]; then
+  setup_config home /home
+fi
+
+sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+
+# A restored @ gets a new ID, so mounting by ID would break after a rollback
+if grep -Eq '^[^#].*subvolid=' /etc/fstab; then
+  echo "Warning: remove the subvolid= options from /etc/fstab, and keep subvol="
+fi
+
+sudo snapper list-configs
+'''
+
 [tasks.flatpak]
 description = "Install Flatpak apps"
 raw = true
