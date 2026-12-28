@@ -92,6 +92,7 @@ login_shell = "fish"
 
 [tools]
 node = "lts"
+pnpm = "latest"
 go = "latest"
 ruby = "latest"
 rust = "latest"
