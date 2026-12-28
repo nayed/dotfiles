@@ -170,11 +170,18 @@ gh ssh-key add "$pub" --title "$(uname -n) signing" --type signing
 description = "Qemu and virt-manager setup"
 raw = true
 run = '''
+set -eu
 sudo systemctl enable --now libvirtd.socket
-sudo usermod -aG libvirt $USER   # then log out and back in
-sudo virsh net-autostart default
-sudo virsh net-start default
-echo "You need to log out and log in"
+sudo usermod -aG libvirt "$USER"
+
+if systemd-detect-virt --quiet --vm; then
+  echo "Running inside a VM: skipping libvirt's default network"
+else
+  sudo virsh net-autostart default
+  sudo virsh net-list --name | grep -qx default || sudo virsh net-start default
+fi
+
+echo "Log out and back in to use virt-manager without sudo"
 '''
 
 [tasks.arch-install-steam]
