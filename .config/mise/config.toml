@@ -162,10 +162,14 @@ run = '''
 set -eu
 pub="$HOME/.ssh/id_ed25519.pub"
 
+printf 'Name for this key on GitHub [%s]: ' "$(uname -n)"
+read -r title
+title="${title:-$(uname -n)}"
+
 gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web \
   --scopes admin:public_key,admin:ssh_signing_key
-gh ssh-key add "$pub" --title "$(uname -n)" --type authentication
-gh ssh-key add "$pub" --title "$(uname -n) signing" --type signing
+gh ssh-key add "$pub" --title "$title" --type authentication
+gh ssh-key add "$pub" --title "$title signing" --type signing
 '''
 
 [tasks.qemu]
