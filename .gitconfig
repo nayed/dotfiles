@@ -12,6 +12,9 @@
   gpgsign = true
 [gpg "ssh"]
   allowedSignersFile = ~/.ssh/allowed_signers
+# Clone over HTTPS (works without a key), push over SSH
+[url "git@github.com:"]
+  pushInsteadOf = https://github.com/
 [filter "lfs"]
   clean = git-lfs clean -- %f
   smudge = git-lfs smudge -- %f
