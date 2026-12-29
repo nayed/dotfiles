@@ -31,6 +31,7 @@
 "apt:blender" = "latest"
 "apt:godot" = "latest"
 "apt:unzip" = "latest"
+"apt:wl-clipboard" = "latest"
 "apt:fonts-noto-cjk" = "latest" # GNOME interface font
 "apt:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 # Arch mini PC (skipped on Debian)
@@ -62,6 +63,7 @@
 "pacman:blender" = "latest"
 "pacman:godot" = "latest"
 "pacman:unzip" = "latest"
+"pacman:wl-clipboard" = "latest"
 "pacman:noto-fonts-cjk" = "latest" # GNOME interface font
 "pacman:papirus-icon-theme" = "latest" # Gruvbox icons inherit from it
 "aur:google-chrome" = "latest"
