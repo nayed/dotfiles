@@ -288,6 +288,90 @@ fi
 sudo snapper list-configs
 '''
 
+[tasks.arch-limine]
+description = "Arch: install Limine with bootable btrfs snapshots (systemd-boot stays the default)"
+raw = true
+run = '''
+# Run arch-btrfs first. Then: reboot into Limine, and run arch-limine-default
+set -eu
+command -v pacman >/dev/null || { echo "This task is for Arch only"; exit 1; }
+command -v yay >/dev/null || { echo "yay is needed for the AUR packages"; exit 1; }
+[ -d /sys/firmware/efi ] || { echo "This machine did not boot with UEFI"; exit 1; }
+[ "$(findmnt -no FSROOT /)" = /@ ] || { echo "/ is not mounted from the @ subvolume"; exit 1; }
+[ "$(findmnt -no FSTYPE /boot)" = vfat ] || { echo "/boot is not the EFI partition"; exit 1; }
+[ -f /etc/snapper/configs/root ] || { echo "Run the arch-btrfs task first"; exit 1; }
+[ -s /etc/kernel/cmdline ] || { echo "/etc/kernel/cmdline is missing"; exit 1; }
+grep -Eq '^HOOKS=.*\budev\b' /etc/mkinitcpio.conf || { echo "Expected the udev initramfs hooks: systemd ones need sd-btrfs-overlayfs"; exit 1; }
+if bootctl status 2>/dev/null | grep -q 'Secure Boot: enabled'; then
+  echo "Secure Boot is on, and Limine would not be signed"; exit 1
+fi
+
+# Before the packages, because their pacman hooks read it
+if [ ! -f /etc/default/limine ]; then
+  sudo tee /etc/default/limine >/dev/null <<'CONF'
+# Keep systemd-boot as the default until Limine is known to boot
+UEFI_BOOT_ORDER=last
+# systemd-boot finds UKIs by itself, so it stays usable as a fallback
+ENABLE_UKI=yes
+FIND_BOOTLOADERS=yes
+RESTORE_METHOD=replace
+CONF
+fi
+
+# inotify-tools lets the service add snapshots to the menu as they appear
+sudo pacman -S --needed limine efibootmgr inotify-tools
+yay -S --needed limine-mkinitcpio-hook limine-snapper-sync
+
+# Snapshots are read-only, and GDM can't start without a writable layer
+echo 'HOOKS+=(btrfs-overlayfs)' | sudo tee /etc/mkinitcpio.conf.d/btrfs-overlayfs.conf >/dev/null
+
+sudo limine-install
+sudo limine-update
+sudo systemctl enable --now limine-snapper-sync.service
+
+# Older snapshots have no saved kernel, so make a first bootable one
+sudo snapper -c root create --cleanup-algorithm number --description "First Limine snapshot"
+sleep 5
+sudo limine-snapper-sync
+sudo limine-list
+
+num="$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Limine[[:space:]].*/\1/p' | head -n 1)"
+[ -n "$num" ] || { echo "The firmware has no Limine entry: don't reboot into it yet"; exit 1; }
+if [ "$(efibootmgr | sed -n 's/^BootCurrent: //p')" != "$num" ]; then
+  # One time only: if Limine fails, the next boot is systemd-boot again
+  sudo efibootmgr --quiet --bootnext "$num"
+  echo "The next boot uses Limine, once. If it works, run: mise run arch-limine-default"
+fi
+'''
+
+[tasks.arch-limine-default]
+description = "Arch: make Limine the default, after booting with it once"
+raw = true
+run = '''
+set -eu
+num="$(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Limine[[:space:]].*/\1/p' | head -n 1)"
+[ -n "$num" ] || { echo "Limine is not installed: run arch-limine first"; exit 1; }
+[ "$(efibootmgr | sed -n 's/^BootCurrent: //p')" = "$num" ] || { echo "This boot did not use Limine: reboot into it first"; exit 1; }
+if grep -q '/snapshot' /proc/cmdline; then
+  echo "This is a snapshot: boot the normal system first"; exit 1
+fi
+
+rest="$(efibootmgr | sed -n 's/^BootOrder: //p' | tr ',' '\n' | grep -vx "$num" | paste -sd, - || true)"
+sudo efibootmgr --quiet --bootorder "$num${rest:+,$rest}"
+# If the firmware ever loses the entry, put it back in first place
+sudo sed -i -e 's/^UEFI_BOOT_ORDER=last$/UEFI_BOOT_ORDER=first/' -e '/^# Keep systemd-boot as the default/d' /etc/default/limine
+
+# Kernel updates no longer rebuild archinstall's UKI, so it would stop booting.
+# systemd-boot uses the new one instead
+new="/boot/EFI/Linux/$(cat /etc/machine-id)_linux.efi"
+old=/boot/EFI/Linux/arch-linux.efi
+if sudo test -s "$new" && sudo test -f "$old"; then
+  sudo rm "$old"
+fi
+
+efibootmgr | grep -E '^Boot(Current|Order)'
+'''
+
 [tasks.flatpak]
 description = "Install Flatpak apps"
 raw = true
