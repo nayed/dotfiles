@@ -235,10 +235,52 @@ if [ "$(findmnt -no FSTYPE /home || true)" = btrfs ]; then
 fi
 
 sudo systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+# Monthly check for silent corruption, covers the whole filesystem
+sudo systemctl enable --now btrfs-scrub@-.timer
 
 # A restored @ gets a new ID, so mounting by ID would break after a rollback
 if grep -Eq '^[^#].*subvolid=' /etc/fstab; then
   echo "Warning: remove the subvolid= options from /etc/fstab, and keep subvol="
+fi
+
+# Give VM disks their own subvolume, so snapshots of / leave them out
+images=/var/lib/libvirt/images
+if ! mountpoint -q "$images"; then
+  if pgrep qemu-system >/dev/null; then
+    echo "Shut down your VMs, then run this task again"; exit 1
+  fi
+  if sudo test -e "$images.old"; then
+    echo "$images.old already exists: check it, then move it away"; exit 1
+  fi
+
+  uuid="$(findmnt -no UUID /)"
+  # Same mount options as /, with another subvolume
+  opts="$(findmnt --fstab -no OPTIONS / | sed -E 's/(^|,)subvol(id)?=[^,]*//g; s/^,//')"
+  opts="${opts:+$opts,}subvol=/@images"
+
+  top="$(mktemp -d)"
+  sudo mount -t btrfs -o subvolid=5 "UUID=$uuid" "$top"
+  trap 'sudo umount "$top" && rmdir "$top"' EXIT
+  if sudo test -e "$top/@images"; then
+    echo "The @images subvolume already exists but is not mounted: check it first"; exit 1
+  fi
+
+  sudo mkdir -p "$images"
+  sudo btrfs subvolume create "$top/@images"
+  sudo chattr +C "$top/@images" # no copy-on-write: VM disks would fragment
+  sudo cp -a --reflink=never --sparse=always "$images/." "$top/@images/"
+
+  # Keep the original until the VMs are known to work
+  sudo mv "$images" "$images.old"
+  sudo mkdir "$images"
+  sudo mount -t btrfs -o "$opts" "UUID=$uuid" "$images"
+
+  # Only after a successful mount, so a bad entry can't block the next boot
+  sudo cp /etc/fstab /etc/fstab.bak
+  printf '\nUUID=%s\t%s\tbtrfs\t%s\t0 0\n' "$uuid" "$images" "$opts" | sudo tee -a /etc/fstab >/dev/null
+  sudo systemctl daemon-reload
+
+  echo "Start your VMs to check them, then delete the old copy: sudo rm -r $images.old"
 fi
 
 sudo snapper list-configs
